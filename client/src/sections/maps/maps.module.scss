@@ -1,0 +1,302 @@
+.layout {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 250px;
+  gap: 10px;
+  min-height: 0;
+  padding: 14px 12px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+
+.leftHead {
+  display: flex;
+  gap: 6px;
+}
+
+.right {
+  flex: 0 0 300px;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+}
+
+.canvas {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+}
+
+.emptyPage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 560px;
+  margin: 80px auto;
+  padding: 0 24px;
+}
+
+// --- paleta ---
+
+.palette {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px;
+  min-height: 0;
+}
+
+.paletteList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.paletteGroup {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 10px;
+}
+
+.paletteKind {
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.paletteItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: grab;
+
+  span:nth-child(2) {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &:hover {
+    background: var(--surface-muted);
+  }
+
+  &.placed {
+    color: var(--text-muted);
+  }
+}
+
+.placedMark {
+  font-size: 11px;
+  color: var(--success);
+}
+
+// --- uzly ---
+
+.entityNode {
+  display: flex;
+  flex-direction: column;
+  min-width: 140px;
+  max-width: 200px;
+  padding: 8px 12px 9px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.nodeSelected {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.nodeImage {
+  width: 100%;
+  height: 80px;
+  margin-bottom: 6px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+
+.nodeKind {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nodeName {
+  font-weight: 600;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.nodeSubtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: capitalize;
+}
+
+.noteNode {
+  width: 170px;
+  padding: 6px;
+  background: #fff8d6;
+  border: 1px solid #ecdc96;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+
+.noteText {
+  display: block;
+  width: 100%;
+  min-height: 70px;
+  padding: 2px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  outline: none;
+  resize: vertical;
+  cursor: text;
+}
+
+.handle {
+  width: 11px !important;
+  height: 11px !important;
+  background: var(--accent) !important;
+  border: 2px solid var(--surface) !important;
+  opacity: 0.55;
+  transition: opacity 0.12s;
+
+  .entityNode:hover &,
+  .noteNode:hover & {
+    opacity: 1;
+  }
+}
+
+// --- hrany ---
+
+.edgeLabel {
+  position: absolute;
+  max-width: 180px;
+  padding: 1px 8px;
+  overflow: hidden;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  pointer-events: all;
+
+  &:hover {
+    border-color: var(--accent);
+  }
+}
+
+.edgeLabelSelected {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+// --- pravý panel ---
+
+.inspector {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 16px;
+
+  > :global(.badge) {
+    align-self: flex-start;
+  }
+
+  > :global(.btn) {
+    align-self: flex-start;
+  }
+}
+
+.help {
+  padding: 10px 12px;
+  font-size: 13px;
+  background: var(--surface-muted);
+  border-radius: var(--radius-sm);
+
+  ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+  }
+
+  li {
+    margin: 3px 0;
+  }
+}
+
+.relationEnds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.relationList {
+  margin: 0;
+  padding-left: 16px;
+
+  li {
+    margin: 2px 0;
+  }
+}
+
+.linkButton {
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  &:disabled {
+    color: var(--text);
+    cursor: default;
+  }
+
+  &:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+}
+
+.relationSentence {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+}
