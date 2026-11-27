@@ -6,3 +6,4 @@
 - the app is created rather to writing and organizing small inde games not a the biggest projects because of better user and begginer approach and better begginer understanding
 - every project is saved mainly as JSON project file and next to the file there are resources like textures, illustrations or even some videos as cut scenes
 - there is all a basic method where you can create an interactive editable chart as a mind map for better understanding the connections between object 
+- there is also a tab where you can organize your informations, ideas and notes that you are thinking about
