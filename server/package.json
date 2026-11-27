@@ -1,0 +1,23 @@
+{
+  "name": "@gsw/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lokální server: ukládá projekty a soubory na disk, v produkci servíruje i build klienta.",
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "multer": "^2.0.2",
+    "tsx": "^4.20.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/multer": "^2.0.0",
+    "@types/node": "^22.18.0"
+  }
+}
