@@ -36,7 +36,7 @@ import { MapInspector, RelationSuggestions } from './MapInspector.tsx';
 import styles from './maps.module.scss';
 
 // Trasy se na mapě kreslí jako čáry mezi místy, ne jako uzly.
-const PALETTE_KINDS: EntityKind[] = ['character', 'enemyType', 'faction', 'place', 'item', 'area', 'level', 'scene', 'event', 'idea'];
+const PALETTE_KINDS: EntityKind[] = ['character', 'enemyType', 'group', 'place', 'item', 'area', 'level', 'scene', 'event', 'idea'];
 
 export function MapsSection() {
   const project = useProject();

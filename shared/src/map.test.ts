@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createCharacter, createEmptyProject, createMapNode, createMindMap, createPlace } from './factory.ts';
+import { createCharacter, createEmptyProject, createMapNode, createMindMap, createPlace, createRelation } from './factory.ts';
 import { alignNodes, containerOf, descendants, distributeNodes, nestedPartOfIds, reconcilePartOf } from './mapLayout.ts';
 import { applyFormat } from './markdownFormat.ts';
 import { migrateProject } from './migrate.ts';
@@ -95,9 +95,10 @@ describe('applyFormat', () => {
 
 describe('migration v1 → v2', () => {
   it('fills new map and relation fields', () => {
-    const empty = createEmptyProject('Old');
+    const { groups: _groups, ...empty } = createEmptyProject('Old');
     const v1 = {
       ...empty,
+      factions: [],
       schemaVersion: 1,
       relations: [{ id: 'r1', from: { kind: 'character', id: 'a' }, to: { kind: 'place', id: 'b' }, label: 'x', description: '' }],
       maps: [
@@ -114,10 +115,31 @@ describe('migration v1 → v2', () => {
       ],
     };
     const p = migrateProject(v1);
-    expect(p.schemaVersion).toBe(2);
+    expect(p.schemaVersion).toBe(3);
     expect(p.relations[0]).toMatchObject({ type: 'normal', direction: 'forward', lineStyle: 'straight', color: null });
     expect(p.maps[0]!.nodes.map((n) => n.nodeType)).toEqual(['entity', 'note']);
     expect(p.maps[0]!.links[0]).toMatchObject({ direction: 'none', description: '' });
     expect(p.maps[0]!.settings.showEdgeLabels).toBe(true);
+  });
+});
+
+describe('migration v2 → v3', () => {
+  it('renames factions to groups everywhere', () => {
+    const { groups: _groups, ...empty } = createEmptyProject('Old');
+    const hero = { ...createCharacter('Hero'), groupId: undefined, factionId: 'f1' };
+    const v2 = {
+      ...empty,
+      schemaVersion: 2,
+      factions: [{ id: 'f1', name: 'Hatfields', description: '', notes: '', imageAssetId: null, customFields: [] }],
+      characters: [hero],
+      relations: [{ ...createRelation({ kind: 'character', id: hero.id }, { kind: 'faction' as never, id: 'f1' }, 'leads') }],
+      maps: [{ ...createMindMap(), nodes: [{ ...createMapNode('entity', { x: 0, y: 0 }), ref: { kind: 'faction', id: 'f1' } }] }],
+    };
+    const p = migrateProject(v2);
+    expect(p.groups).toEqual([expect.objectContaining({ id: 'f1', name: 'Hatfields', groupType: 'other' })]);
+    expect(p.characters[0]?.groupId).toBe('f1');
+    expect('factionId' in p.characters[0]!).toBe(false);
+    expect(p.relations[0]?.to.kind).toBe('group');
+    expect(p.maps[0]?.nodes[0]?.ref?.kind).toBe('group');
   });
 });

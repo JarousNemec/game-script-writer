@@ -2,16 +2,19 @@
 import { useNavigate, useParams } from 'react-router';
 import {
   CHARACTER_ROLES,
+  GROUP_TYPES,
   ITEM_KINDS,
   createCharacter,
   createEnemyType,
-  createFaction,
+  createGroup,
   createItem,
   createPlace,
   createRoute,
   type Character,
   type EnemyType,
   type EntityRef,
+  type Group,
+  type GroupType,
   type Item,
   type Project,
   type Route,
@@ -38,7 +41,7 @@ function useSection(section: SectionId) {
   };
 }
 
-type CollectionKey = 'characters' | 'enemyTypes' | 'places' | 'routes' | 'items' | 'factions';
+type CollectionKey = 'characters' | 'enemyTypes' | 'places' | 'routes' | 'items' | 'groups';
 
 function addTo<K extends CollectionKey>(key: K, entity: Project[K][number]) {
   useProjectStore.getState().update((draft) => {
@@ -63,7 +66,7 @@ function fieldSetter<T extends object>(ref: EntityRef) {
 export function CharactersSection() {
   const s = useSection('characters');
   const selected = s.project.characters.find((c) => c.id === s.itemId);
-  const factions = new Map(s.project.factions.map((f) => [f.id, f.name]));
+  const groups = new Map(s.project.groups.map((g) => [g.id, g.name]));
   return (
     <ListDetail
       title="Characters"
@@ -72,7 +75,7 @@ export function CharactersSection() {
       items={s.project.characters.map((c) => ({
         id: c.id,
         name: c.name,
-        subtitle: [capitalize(c.role), c.factionId ? factions.get(c.factionId) : null].filter(Boolean).join(' · '),
+        subtitle: [capitalize(c.role), c.groupId ? groups.get(c.groupId) : null].filter(Boolean).join(' · '),
         leading: <KindDot kind="character" />,
       }))}
       selectedId={selected?.id}
@@ -107,7 +110,7 @@ function CharacterDetail({ character, listPath }: { character: Character; listPa
             options={CHARACTER_ROLES.map((r) => ({ value: r, label: capitalize(r) }))}
             onChange={(v) => set('role', v as Character['role'])}
           />
-          <EntitySelect label="Faction" kind="faction" value={character.factionId} onChange={(id) => set('factionId', id)} />
+          <EntitySelect label="Group" kind="group" value={character.groupId} onChange={(id) => set('groupId', id)} />
         </div>
       }
     >
@@ -163,7 +166,7 @@ function EnemyTypeDetail({ enemy, listPath }: { enemy: EnemyType; listPath: stri
       header={
         <div className="grid-2">
           <TextField label="Weapon" value={enemy.weapon} placeholder="e.g. revolver" onChange={(v) => set('weapon', v)} />
-          <EntitySelect label="Faction" kind="faction" value={enemy.factionId} onChange={(id) => set('factionId', id)} />
+          <EntitySelect label="Group" kind="group" value={enemy.groupId} onChange={(id) => set('groupId', id)} />
         </div>
       }
     >
@@ -310,41 +313,79 @@ export function ItemsSection() {
   );
 }
 
-export function FactionsSection() {
-  const s = useSection('factions');
-  const selected = s.project.factions.find((c) => c.id === s.itemId);
+export const GROUP_TYPE_LABELS: Record<GroupType, string> = {
+  family: 'Family',
+  crime: 'Crime family / gang',
+  political: 'Political party',
+  company: 'Company',
+  guild: 'Guild / order',
+  military: 'Military / militia',
+  religious: 'Religious group',
+  other: 'Other',
+};
+
+export function GroupsSection() {
+  const s = useSection('groups');
+  const selected = s.project.groups.find((c) => c.id === s.itemId);
   const members = (id: string) =>
-    s.project.characters.filter((c) => c.factionId === id).length +
-    s.project.enemyTypes.filter((e) => e.factionId === id).length;
+    s.project.characters.filter((c) => c.groupId === id).length +
+    s.project.enemyTypes.filter((e) => e.groupId === id).length;
   return (
     <ListDetail
-      title="Factions"
-      intro="Factions are groups – gangs, families, the law, companies. Characters and enemy types can belong to one."
-      addLabel="Faction"
-      items={s.project.factions.map((f) => ({
-        id: f.id,
-        name: f.name,
-        subtitle: `${members(f.id)} members`,
-        leading: <KindDot kind="faction" />,
+      title="Groups"
+      intro="Groups are organized groups of people – a family, a mafia family or gang, a political party, a company, a guild. Characters and enemy types can be members."
+      addLabel="Group"
+      items={s.project.groups.map((g) => ({
+        id: g.id,
+        name: g.name,
+        subtitle: `${GROUP_TYPE_LABELS[g.groupType]} · ${members(g.id)} members`,
+        leading: <KindDot kind="group" />,
       }))}
       selectedId={selected?.id}
       itemPath={s.itemPath}
       onAdd={() => {
-        const f = createFaction();
-        addTo('factions', f);
-        s.open(f.id);
+        const g = createGroup();
+        addTo('groups', g);
+        s.open(g.id);
       }}
-      onMove={(from, to) => reorder('factions', from, to)}
+      onMove={(from, to) => reorder('groups', from, to)}
     >
-      {selected && (
-        <EntityEditor
-          key={selected.id}
-          entityRef={{ kind: 'faction', id: selected.id }}
-          entity={selected}
-          afterDeletePath={s.listPath}
-          descriptionPlaceholder="Who are they, what do they want, who leads them?"
-        />
-      )}
+      {selected && <GroupDetail group={selected} listPath={s.listPath} />}
     </ListDetail>
+  );
+}
+
+function GroupDetail({ group, listPath }: { group: Group; listPath: string }) {
+  const project = useProject();
+  const ref: EntityRef = { kind: 'group', id: group.id };
+  const memberNames = [
+    ...project.characters.filter((c) => c.groupId === group.id).map((c) => c.name || '(unnamed)'),
+    ...project.enemyTypes.filter((e) => e.groupId === group.id).map((e) => `${e.name || '(unnamed)'} (enemy type)`),
+  ];
+  return (
+    <EntityEditor
+      key={group.id}
+      entityRef={ref}
+      entity={group}
+      afterDeletePath={listPath}
+      descriptionPlaceholder="Who are they, what do they want, who leads them? How do you join – or leave?"
+      header={
+        <SelectField
+          label="Type of group"
+          value={group.groupType}
+          options={GROUP_TYPES.map((t) => ({ value: t, label: GROUP_TYPE_LABELS[t] }))}
+          onChange={(v) => fieldSetter<Group>(ref)('groupType', v as GroupType)}
+        />
+      }
+    >
+      <div className="field">
+        <span className="label">Members</span>
+        {memberNames.length === 0 ? (
+          <span className="muted small">Nobody yet – pick this group in a character or enemy type.</span>
+        ) : (
+          <span>{memberNames.join(', ')}</span>
+        )}
+      </div>
+    </EntityEditor>
   );
 }

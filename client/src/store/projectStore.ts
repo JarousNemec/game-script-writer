@@ -172,8 +172,8 @@ export function getMutable(draft: Project, ref: EntityRef): BaseEntity | Idea | 
       return draft.routes.find((e) => e.id === ref.id);
     case 'item':
       return draft.items.find((e) => e.id === ref.id);
-    case 'faction':
-      return draft.factions.find((e) => e.id === ref.id);
+    case 'group':
+      return draft.groups.find((e) => e.id === ref.id);
     case 'area':
       return draft.areas.find((e) => e.id === ref.id);
     case 'level':

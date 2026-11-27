@@ -19,7 +19,7 @@ const KIND_DEFAULT: Record<EntityKind, MapColor> = {
   place: 'green',
   route: 'teal',
   item: 'yellow',
-  faction: 'purple',
+  group: 'purple',
   area: 'blue',
   level: 'blue',
   scene: 'gray',

@@ -1,7 +1,7 @@
 # Game Script Writer
 
 Offline webová aplikace pro psaní a organizaci scénářů menších indie her (primárně pokračování
-Cactus McCoy): postavy, typy nepřátel, frakce, místa, trasy, předměty, časová osa, příběh
+Cactus McCoy): postavy, typy nepřátel, skupiny (rodiny, gangy, strany…), místa, trasy, předměty, časová osa, příběh
 Oblast → Level → Scéna (intro/outro, výzvy, poklady, boss, cutscény, dialogy), poznámky,
 myšlenkové mapy s popsanými vztahy a soubory (obrázky, videa).
 

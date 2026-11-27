@@ -41,8 +41,32 @@ function v1ToV2(project: Json): Json {
   return { ...project, relations, maps, schemaVersion: 2 };
 }
 
+// v2 → v3: "faction" se přejmenovalo na "group" (organizovaná skupina) a dostalo typ skupiny.
+function v2ToV3(project: Json): Json {
+  const renameRef = (ref: unknown) =>
+    ref && typeof ref === 'object' && (ref as Json).kind === 'faction' ? { ...(ref as Json), kind: 'group' } : ref;
+  const renameMember = (e: Json) => {
+    const { factionId, ...rest } = e;
+    return { ...rest, groupId: factionId ?? rest.groupId ?? null };
+  };
+  const { factions, ...rest } = project;
+  return {
+    ...rest,
+    groups: asArray(factions).map((g) => ({ groupType: 'other', ...g })),
+    characters: asArray(project.characters).map(renameMember),
+    enemyTypes: asArray(project.enemyTypes).map(renameMember),
+    relations: asArray(project.relations).map((r) => ({ ...r, from: renameRef(r.from), to: renameRef(r.to) })),
+    maps: asArray(project.maps).map((m) => ({
+      ...m,
+      nodes: asArray(m.nodes).map((n) => ({ ...n, ref: renameRef(n.ref) })),
+    })),
+    schemaVersion: 3,
+  };
+}
+
 const STEPS: Record<number, (project: Json) => Json> = {
   1: v1ToV2,
+  2: v2ToV3,
 };
 
 export function migrateProject(raw: unknown): Project {

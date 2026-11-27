@@ -9,7 +9,7 @@ export type SectionId =
   | 'places'
   | 'routes'
   | 'items'
-  | 'factions'
+  | 'groups'
   | 'timeline'
   | 'notes'
   | 'maps'
@@ -21,7 +21,7 @@ export const KIND_SECTION: Record<EntityKind, SectionId> = {
   place: 'places',
   route: 'routes',
   item: 'items',
-  faction: 'factions',
+  group: 'groups',
   area: 'story',
   level: 'story',
   scene: 'story',

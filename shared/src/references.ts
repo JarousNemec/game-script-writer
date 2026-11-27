@@ -15,7 +15,7 @@ export const KIND_LABELS: Record<EntityKind, { singular: string; plural: string 
   place: { singular: 'Place', plural: 'Places' },
   route: { singular: 'Route', plural: 'Routes' },
   item: { singular: 'Item', plural: 'Items' },
-  faction: { singular: 'Faction', plural: 'Factions' },
+  group: { singular: 'Group', plural: 'Groups' },
   area: { singular: 'Area', plural: 'Areas' },
   level: { singular: 'Level', plural: 'Levels' },
   scene: { singular: 'Scene', plural: 'Scenes' },
@@ -48,8 +48,8 @@ export function listEntities(project: Project, kind: EntityKind): NamedEntity[] 
       return project.routes;
     case 'item':
       return project.items;
-    case 'faction':
-      return project.factions;
+    case 'group':
+      return project.groups;
     case 'area':
       return project.areas;
     case 'level':
@@ -109,10 +109,10 @@ export function findUsages(project: Project, targetId: string): Usage[] {
     usages.push({ owner, label, ...(mapId ? { mapId } : {}) });
 
   for (const c of project.characters) {
-    if (c.factionId === targetId) add({ kind: 'character', id: c.id }, `Character "${c.name}" – faction`);
+    if (c.groupId === targetId) add({ kind: 'character', id: c.id }, `Character "${c.name}" – member`);
   }
   for (const e of project.enemyTypes) {
-    if (e.factionId === targetId) add({ kind: 'enemyType', id: e.id }, `Enemy type "${e.name}" – faction`);
+    if (e.groupId === targetId) add({ kind: 'enemyType', id: e.id }, `Enemy type "${e.name}" – member`);
   }
   for (const r of project.routes) {
     if (r.fromPlaceId === targetId) add({ kind: 'route', id: r.id }, `Route "${r.name}" – starts here`);
@@ -165,7 +165,7 @@ export function findUsages(project: Project, targetId: string): Usage[] {
     ...project.places.map((e) => ({ e, kind: 'place' as const })),
     ...project.routes.map((e) => ({ e, kind: 'route' as const })),
     ...project.items.map((e) => ({ e, kind: 'item' as const })),
-    ...project.factions.map((e) => ({ e, kind: 'faction' as const })),
+    ...project.groups.map((e) => ({ e, kind: 'group' as const })),
     ...project.areas.map((e) => ({ e, kind: 'area' as const })),
     ...allLevels(project).map((e) => ({ e, kind: 'level' as const })),
     ...allScenes(project).map((e) => ({ e, kind: 'scene' as const })),
@@ -202,8 +202,8 @@ export function removeEntity(project: Project, ref: EntityRef): Project {
     case 'item':
       next.items = next.items.filter((e) => e.id !== ref.id);
       break;
-    case 'faction':
-      next.factions = next.factions.filter((e) => e.id !== ref.id);
+    case 'group':
+      next.groups = next.groups.filter((e) => e.id !== ref.id);
       break;
     case 'event':
       next.timeline = next.timeline.filter((e) => e.id !== ref.id);
@@ -247,8 +247,8 @@ export function removeAsset(project: Project, assetId: string): Project {
 }
 
 function cleanReferences(project: Project, removed: Set<string>): void {
-  for (const c of project.characters) c.factionId = orNull(c.factionId, removed);
-  for (const e of project.enemyTypes) e.factionId = orNull(e.factionId, removed);
+  for (const c of project.characters) c.groupId = orNull(c.groupId, removed);
+  for (const e of project.enemyTypes) e.groupId = orNull(e.groupId, removed);
   for (const r of project.routes) {
     r.fromPlaceId = orNull(r.fromPlaceId, removed);
     r.toPlaceId = orNull(r.toPlaceId, removed);
@@ -283,7 +283,7 @@ function cleanReferences(project: Project, removed: Set<string>): void {
     ...project.places,
     ...project.routes,
     ...project.items,
-    ...project.factions,
+    ...project.groups,
     ...project.areas,
     ...allLevels(project),
     ...allScenes(project),

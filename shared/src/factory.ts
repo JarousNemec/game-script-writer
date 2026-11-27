@@ -9,7 +9,7 @@ import {
   type Cutscene,
   type DialogueLine,
   type EnemyType,
-  type Faction,
+  type Group,
   type Idea,
   type Item,
   type Level,
@@ -42,11 +42,11 @@ function base(name: string) {
 }
 
 export function createCharacter(name = 'New character'): Character {
-  return { ...base(name), role: 'other', goal: '', factionId: null };
+  return { ...base(name), role: 'other', goal: '', groupId: null };
 }
 
 export function createEnemyType(name = 'New enemy type'): EnemyType {
-  return { ...base(name), behavior: '', weapon: '', factionId: null };
+  return { ...base(name), behavior: '', weapon: '', groupId: null };
 }
 
 export function createPlace(name = 'New place'): Place {
@@ -61,8 +61,8 @@ export function createItem(name = 'New item'): Item {
   return { ...base(name), kind: 'other' };
 }
 
-export function createFaction(name = 'New faction'): Faction {
-  return base(name);
+export function createGroup(name = 'New group'): Group {
+  return { ...base(name), groupType: 'other' };
 }
 
 export function createScene(name = 'New scene'): Scene {
@@ -200,7 +200,7 @@ export function createEmptyProject(title: string, now = new Date().toISOString()
     places: [],
     routes: [],
     items: [],
-    factions: [],
+    groups: [],
     areas: [],
     timeline: [],
     ideas: [],

@@ -2,7 +2,7 @@
 // server podle nich validuje každé uložení i načtení.
 import { z } from 'zod';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export const ENTITY_KINDS = [
   'character',
@@ -10,7 +10,7 @@ export const ENTITY_KINDS = [
   'place',
   'route',
   'item',
-  'faction',
+  'group',
   'area',
   'level',
   'scene',
@@ -53,14 +53,14 @@ export const characterSchema = z.object({
   ...entityBase,
   role: z.enum(CHARACTER_ROLES),
   goal: z.string(),
-  factionId: nullableId,
+  groupId: nullableId,
 });
 
 export const enemyTypeSchema = z.object({
   ...entityBase,
   behavior: z.string(),
   weapon: z.string(),
-  factionId: nullableId,
+  groupId: nullableId,
 });
 
 export const placeSchema = z.object({ ...entityBase });
@@ -77,7 +77,13 @@ export const itemSchema = z.object({
   kind: z.enum(ITEM_KINDS),
 });
 
-export const factionSchema = z.object({ ...entityBase });
+// Organizovaná skupina: rodina, mafiánská rodina, politická strana, firma…
+export const GROUP_TYPES = ['family', 'crime', 'political', 'company', 'guild', 'military', 'religious', 'other'] as const;
+
+export const groupSchema = z.object({
+  ...entityBase,
+  groupType: z.enum(GROUP_TYPES),
+});
 
 export const dialogueLineSchema = z.object({
   id: idSchema,
@@ -258,7 +264,7 @@ export const projectSchema = z.object({
   places: z.array(placeSchema),
   routes: z.array(routeSchema),
   items: z.array(itemSchema),
-  factions: z.array(factionSchema),
+  groups: z.array(groupSchema),
   areas: z.array(areaSchema),
   timeline: z.array(timelineEventSchema),
   ideas: z.array(ideaSchema),
@@ -278,7 +284,8 @@ export type EnemyType = z.infer<typeof enemyTypeSchema>;
 export type Place = z.infer<typeof placeSchema>;
 export type Route = z.infer<typeof routeSchema>;
 export type Item = z.infer<typeof itemSchema>;
-export type Faction = z.infer<typeof factionSchema>;
+export type Group = z.infer<typeof groupSchema>;
+export type GroupType = (typeof GROUP_TYPES)[number];
 export type DialogueLine = z.infer<typeof dialogueLineSchema>;
 export type Scene = z.infer<typeof sceneSchema>;
 export type Challenge = z.infer<typeof challengeSchema>;
@@ -302,7 +309,7 @@ export type ProjectMeta = z.infer<typeof projectMetaSchema>;
 export type Project = z.infer<typeof projectSchema>;
 
 // Objekt se společným základem (jméno, popis, obrázek, vlastní pole…).
-export type BaseEntity = Character | EnemyType | Place | Route | Item | Faction | Area | Level | Scene | TimelineEvent;
+export type BaseEntity = Character | EnemyType | Place | Route | Item | Group | Area | Level | Scene | TimelineEvent;
 
 // Krátký přehled projektu pro úvodní obrazovku.
 export interface ProjectSummary {

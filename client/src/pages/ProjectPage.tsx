@@ -13,7 +13,7 @@ import { TimelineSection } from '../sections/TimelineSection.tsx';
 import {
   CharactersSection,
   EnemyTypesSection,
-  FactionsSection,
+  GroupsSection,
   ItemsSection,
   PlacesSection,
   RoutesSection,
@@ -41,7 +41,7 @@ const NAV_GROUPS: { title: string; entries: NavEntry[] }[] = [
     entries: [
       { id: 'characters', label: 'Characters', count: (p) => p.characters.length },
       { id: 'enemies', label: 'Enemy types', count: (p) => p.enemyTypes.length },
-      { id: 'factions', label: 'Factions', count: (p) => p.factions.length },
+      { id: 'groups', label: 'Groups', count: (p) => p.groups.length },
       { id: 'places', label: 'Places', count: (p) => p.places.length },
       { id: 'routes', label: 'Routes', count: (p) => p.routes.length },
       { id: 'items', label: 'Items', count: (p) => p.items.length },
@@ -65,7 +65,7 @@ const SECTIONS: Record<SectionId, () => ReactNode> = {
   places: () => <PlacesSection />,
   routes: () => <RoutesSection />,
   items: () => <ItemsSection />,
-  factions: () => <FactionsSection />,
+  groups: () => <GroupsSection />,
   timeline: () => <TimelineSection />,
   notes: () => <IdeasSection />,
   maps: () => <MapsSection />,
