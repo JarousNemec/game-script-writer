@@ -1,0 +1,162 @@
+// Vytváření prázdných objektů. Každé id je náhodné a unikátní napříč celým projektem,
+// takže odkazy jde čistit jen podle id bez ohledu na druh objektu.
+import {
+  SCHEMA_VERSION,
+  type Area,
+  type Challenge,
+  type Character,
+  type CustomField,
+  type Cutscene,
+  type DialogueLine,
+  type EnemyType,
+  type Faction,
+  type Idea,
+  type Item,
+  type Level,
+  type MindMap,
+  type Place,
+  type Project,
+  type Relation,
+  type EntityRef,
+  type Route,
+  type Scene,
+  type TimelineEvent,
+  type Treasure,
+} from './schema.ts';
+
+export function newId(): string {
+  return globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 12);
+}
+
+function base(name: string) {
+  return {
+    id: newId(),
+    name,
+    description: '',
+    notes: '',
+    imageAssetId: null,
+    customFields: [] as CustomField[],
+  };
+}
+
+export function createCharacter(name = 'New character'): Character {
+  return { ...base(name), role: 'other', goal: '', factionId: null };
+}
+
+export function createEnemyType(name = 'New enemy type'): EnemyType {
+  return { ...base(name), behavior: '', weapon: '', factionId: null };
+}
+
+export function createPlace(name = 'New place'): Place {
+  return base(name);
+}
+
+export function createRoute(name = 'New route'): Route {
+  return { ...base(name), fromPlaceId: null, toPlaceId: null, travelNotes: '' };
+}
+
+export function createItem(name = 'New item'): Item {
+  return { ...base(name), kind: 'other' };
+}
+
+export function createFaction(name = 'New faction'): Faction {
+  return base(name);
+}
+
+export function createScene(name = 'New scene'): Scene {
+  return { ...base(name), placeId: null, characterIds: [], dialogue: [] };
+}
+
+export function createLevel(name = 'New level'): Level {
+  return {
+    ...base(name),
+    introText: '',
+    outroText: '',
+    gameplayNotes: '',
+    bossRef: null,
+    enemyTypeIds: [],
+    challenges: [],
+    treasures: [],
+    cutscenes: [],
+    scenes: [],
+  };
+}
+
+export function createArea(name = 'New area'): Area {
+  return { ...base(name), placeId: null, levels: [] };
+}
+
+export function createTimelineEvent(name = 'New event'): TimelineEvent {
+  return { ...base(name), timeLabel: '', sceneIds: [], characterIds: [], placeId: null };
+}
+
+export function createIdea(name = 'New note'): Idea {
+  return {
+    id: newId(),
+    name,
+    body: '',
+    category: 'idea',
+    pinned: false,
+    done: false,
+    createdAt: new Date().toISOString(),
+  };
+}
+
+export function createDialogueLine(speakerId: string | null = null): DialogueLine {
+  return { id: newId(), speakerId, direction: '', text: '' };
+}
+
+export function createChallenge(): Challenge {
+  return { id: newId(), title: 'New challenge', description: '', reward: '' };
+}
+
+export function createTreasure(): Treasure {
+  return { id: newId(), name: 'New treasure', description: '', hint: '' };
+}
+
+export function createCutscene(position: Cutscene['position'] = 'before'): Cutscene {
+  return { id: newId(), title: 'New cutscene', position, script: '', assetIds: [] };
+}
+
+export function createRelation(from: EntityRef, to: EntityRef, label = '', description = ''): Relation {
+  return { id: newId(), from, to, label, description };
+}
+
+export function createMindMap(name = 'New map'): MindMap {
+  return { id: newId(), name, description: '', nodes: [], links: [] };
+}
+
+export function createCustomField(): CustomField {
+  return { id: newId(), key: '', value: '' };
+}
+
+export function createEmptyProject(title: string, now = new Date().toISOString()): Project {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    // Skutečné id (název složky) přidělí server při založení.
+    id: '',
+    revision: 0,
+    meta: {
+      title,
+      genre: '',
+      logline: '',
+      tone: '',
+      synopsis: '',
+      targetLevelCount: 0,
+      createdAt: now,
+      updatedAt: now,
+    },
+    characters: [],
+    enemyTypes: [],
+    places: [],
+    routes: [],
+    items: [],
+    factions: [],
+    areas: [],
+    timeline: [],
+    ideas: [],
+    relations: [],
+    maps: [],
+    assets: [],
+  };
+}
