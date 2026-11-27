@@ -1,25 +1,37 @@
-// Myšlenkové mapy: vlevo seznam map a paleta objektů, uprostřed plátno, vpravo vlastnosti.
+// Myšlenkové mapy: vlevo seznam map a paleta objektů, uprostřed lišta a plátno, vpravo vlastnosti.
 import { ReactFlowProvider, useReactFlow } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import {
   KIND_LABELS,
+  createMapLink,
+  createMapNode,
   createMindMap,
   createRelation,
   entityName,
   listEntities,
-  newId,
   type EntityKind,
   type EntityRef,
+  type MapSettings,
   type MindMap,
+  type Size,
 } from '../../../../shared/src/index.ts';
 import { TextArea } from '../../components/Fields.tsx';
 import { KindDot } from '../../components/KindBadge.tsx';
 import { Modal } from '../../components/Modal.tsx';
+import { exportMapImage } from '../../lib/exportMap.ts';
 import { sectionPath } from '../../lib/navigation.ts';
 import { useProject, useProjectStore } from '../../store/projectStore.ts';
-import { CANVAS_ID, MapCanvas, REF_MIME, editMap, type MapSelection } from './MapCanvas.tsx';
+import {
+  CANVAS_ID,
+  MapCanvas,
+  REF_MIME,
+  describePartOfChanges,
+  editMap,
+  editMapLayout,
+  type MapSelection,
+} from './MapCanvas.tsx';
 import { MapInspector, RelationSuggestions } from './MapInspector.tsx';
 import styles from './maps.module.scss';
 
@@ -49,7 +61,7 @@ export function MapsSection() {
         <h1>Mind maps</h1>
         <p className="muted">
           A mind map shows how things in your story are connected – who is related to whom, who belongs where. Put objects on a
-          canvas and connect them with described relations.
+          canvas, group them into areas and zones, and connect them with described relations.
         </p>
         <div>
           <button className="btn primary" onClick={addMap}>
@@ -75,12 +87,32 @@ interface PendingRelation {
 function MapWorkspace({ map, onAddMap }: { map: MindMap; onAddMap: () => void }) {
   const project = useProject();
   const navigate = useNavigate();
-  const { screenToFlowPosition } = useReactFlow();
+  const { screenToFlowPosition, getNodes } = useReactFlow();
   const [selection, setSelection] = useState<MapSelection>(null);
   const [pending, setPending] = useState<PendingRelation | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Změřené rozměry uzlů (karty mají automatickou velikost, v datech ji nemají).
+  const sizeStore = useRef(new Map<string, Size>()).current;
+  const sizes = (id: string) => sizeStore.get(id);
   const onSelect = useCallback((s: MapSelection) => setSelection(s), []);
 
+  const notify = useCallback((message: string) => {
+    setToast(message);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 4000);
+  }, []);
+
   const onMap = new Set(map.nodes.map((n) => n.ref?.id).filter(Boolean));
+
+  // Střed viditelné části plátna (s malým rozptylem, ať se nové uzly nepřekrývají).
+  const centerOfCanvas = (offset = { x: 70, y: 25 }) => {
+    const rect = document.getElementById(CANVAS_ID)?.getBoundingClientRect();
+    const jitter = () => Math.round((Math.random() - 0.5) * 80);
+    if (!rect) return { x: jitter(), y: jitter() };
+    const p = screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+    return { x: Math.round(p.x - offset.x + jitter()), y: Math.round(p.y - offset.y + jitter()) };
+  };
 
   const addEntity = (ref: EntityRef, position?: { x: number; y: number }) => {
     const existing = map.nodes.find((n) => n.ref?.id === ref.id);
@@ -88,26 +120,27 @@ function MapWorkspace({ map, onAddMap }: { map: MindMap; onAddMap: () => void })
       setSelection({ type: 'node', id: existing.id });
       return;
     }
-    const at = position ?? centerOfCanvas();
-    const id = newId();
-    editMap(map.id, (m) => void m.nodes.push({ id, ref, text: '', x: at.x, y: at.y }));
-    setSelection({ type: 'node', id });
-  };
-
-  // Střed viditelné části plátna (s malým rozptylem, ať se nové uzly nepřekrývají).
-  const centerOfCanvas = () => {
-    const rect = document.getElementById(CANVAS_ID)?.getBoundingClientRect();
-    const jitter = () => Math.round((Math.random() - 0.5) * 80);
-    if (!rect) return { x: jitter(), y: jitter() };
-    const p = screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
-    return { x: Math.round(p.x - 70 + jitter()), y: Math.round(p.y - 25 + jitter()) };
+    const node = createMapNode('entity', position ?? centerOfCanvas(), ref);
+    // Vložení rovnou do zóny vytvoří vazbu "part of".
+    const message = describePartOfChanges(
+      project,
+      editMapLayout(map.id, (m) => void m.nodes.push(node), sizes),
+    );
+    if (message) notify(message);
+    setSelection({ type: 'node', id: node.id });
   };
 
   const addNote = () => {
-    const at = centerOfCanvas();
-    const id = newId();
-    editMap(map.id, (m) => void m.nodes.push({ id, ref: null, text: '', x: at.x, y: at.y }));
-    setSelection({ type: 'node', id });
+    const node = createMapNode('note', centerOfCanvas({ x: 110, y: 60 }));
+    editMap(map.id, (m) => void m.nodes.push(node));
+    setSelection({ type: 'node', id: node.id });
+  };
+
+  const addBoundary = () => {
+    const node = createMapNode('boundary', centerOfCanvas({ x: 210, y: 140 }));
+    node.title = `Area ${map.nodes.filter((n) => n.nodeType === 'boundary').length + 1}`;
+    editMap(map.id, (m) => void m.nodes.push(node));
+    setSelection({ type: 'node', id: node.id });
   };
 
   const onConnectNodes = (sourceId: string, targetId: string) => {
@@ -118,10 +151,20 @@ function MapWorkspace({ map, onAddMap }: { map: MindMap; onAddMap: () => void })
       setPending({ from: source.ref, to: target.ref });
       return;
     }
-    // Spojnice s volnou poznámkou – jen lokálně na této mapě.
-    const id = newId();
-    editMap(map.id, (m) => void m.links.push({ id, sourceNodeId: sourceId, targetNodeId: targetId, label: '' }));
-    setSelection({ type: 'edge', id: `link:${id}` });
+    // Spojnice s poznámkou nebo oblastí – jen lokálně na této mapě.
+    const link = createMapLink(sourceId, targetId);
+    editMap(map.id, (m) => void m.links.push(link));
+    setSelection({ type: 'edge', id: `link:${link.id}` });
+  };
+
+  const setSetting = (key: keyof MapSettings, value: boolean) => editMap(map.id, (m) => void (m.settings[key] = value));
+
+  const exportImage = async (format: 'png' | 'svg') => {
+    try {
+      await exportMapImage(getNodes(), format, map.name);
+    } catch (e) {
+      notify(`Export failed: ${(e as Error).message}`);
+    }
   };
 
   const deleteMap = () => {
@@ -134,11 +177,7 @@ function MapWorkspace({ map, onAddMap }: { map: MindMap; onAddMap: () => void })
     <div className={styles.layout}>
       <aside className={styles.left}>
         <div className={styles.leftHead}>
-          <select
-            className="select"
-            value={map.id}
-            onChange={(e) => navigate(sectionPath(project.id, 'maps', e.target.value))}
-          >
+          <select className="select" value={map.id} onChange={(e) => navigate(sectionPath(project.id, 'maps', e.target.value))}>
             {project.maps.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.name || '(unnamed map)'}
@@ -149,25 +188,59 @@ function MapWorkspace({ map, onAddMap }: { map: MindMap; onAddMap: () => void })
             + Map
           </button>
         </div>
-        <Palette onMap={onMap} onAdd={(ref) => addEntity(ref)} onAddNote={addNote} />
+        <Palette onMap={onMap} onAdd={(ref) => addEntity(ref)} />
       </aside>
-      <MapCanvas
-        map={map}
-        selection={selection}
-        onSelect={onSelect}
-        onConnectNodes={onConnectNodes}
-        onDropEntity={(ref, position) => addEntity(ref, position)}
-      />
+      <div className={styles.center}>
+        <div className={styles.toolbar}>
+          <button className="btn small" onClick={addBoundary} title="A colored region to group things visually">
+            + Area
+          </button>
+          <button className="btn small" onClick={addNote} title="A formatted note that lives only on this map">
+            + Map note
+          </button>
+          <span className={styles.toolbarDivider} />
+          <label className="checkbox small" title="Snap items to a 20 px grid">
+            <input type="checkbox" checked={map.settings.snapToGrid} onChange={(e) => setSetting('snapToGrid', e.target.checked)} />
+            Grid
+          </label>
+          <label className="checkbox small" title="Show the labels of lines">
+            <input type="checkbox" checked={map.settings.showEdgeLabels} onChange={(e) => setSetting('showEdgeLabels', e.target.checked)} />
+            Labels
+          </label>
+          <label className="checkbox small" title="Small overview of the whole map">
+            <input type="checkbox" checked={map.settings.showMinimap} onChange={(e) => setSetting('showMinimap', e.target.checked)} />
+            Minimap
+          </label>
+          <span style={{ flex: 1 }} />
+          <span className="muted small">Export:</span>
+          <button className="btn small ghost" onClick={() => void exportImage('png')} disabled={map.nodes.length === 0}>
+            PNG
+          </button>
+          <button className="btn small ghost" onClick={() => void exportImage('svg')} disabled={map.nodes.length === 0}>
+            SVG
+          </button>
+        </div>
+        <MapCanvas
+          map={map}
+          selection={selection}
+          onSelect={onSelect}
+          onConnectNodes={onConnectNodes}
+          onDropEntity={(ref, position) => addEntity(ref, position)}
+          sizeStore={sizeStore}
+          onNotify={notify}
+        />
+        {toast && <div className={styles.toast}>{toast} · Ctrl+Z to undo</div>}
+      </div>
       <aside className={styles.right}>
-        <MapInspector map={map} selection={selection} onSelect={onSelect} onDeleteMap={deleteMap} />
+        <MapInspector map={map} selection={selection} onSelect={onSelect} onDeleteMap={deleteMap} sizeStore={sizeStore} onNotify={notify} />
       </aside>
       <RelationSuggestions />
       {pending && (
         <NewRelationDialog
           pending={pending}
           onClose={() => setPending(null)}
-          onCreate={(label, description) => {
-            const relation = createRelation(pending.from, pending.to, label.trim(), description);
+          onCreate={(from, to, label, description) => {
+            const relation = createRelation(from, to, label.trim(), description);
             useProjectStore.getState().update((d) => void d.relations.push(relation));
             setPending(null);
             setSelection({ type: 'edge', id: `rel:${relation.id}` });
@@ -178,18 +251,13 @@ function MapWorkspace({ map, onAddMap }: { map: MindMap; onAddMap: () => void })
   );
 }
 
-function Palette({ onMap, onAdd, onAddNote }: { onMap: Set<string | undefined>; onAdd: (ref: EntityRef) => void; onAddNote: () => void }) {
+function Palette({ onMap, onAdd }: { onMap: Set<string | undefined>; onAdd: (ref: EntityRef) => void }) {
   const project = useProject();
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   return (
     <div className={styles.palette}>
-      <div className="row">
-        <input className="input" style={{ height: 30 }} placeholder="Find object…" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <button className="btn small" onClick={onAddNote} title="Add a free note to the map">
-          + Note
-        </button>
-      </div>
+      <input className="input" style={{ height: 30 }} placeholder="Find object…" value={query} onChange={(e) => setQuery(e.target.value)} />
       <div className={styles.paletteList}>
         {PALETTE_KINDS.map((kind) => {
           const entities = listEntities(project, kind).filter((e) => !q || e.name.toLowerCase().includes(q));
@@ -236,7 +304,7 @@ function NewRelationDialog({
 }: {
   pending: PendingRelation;
   onClose: () => void;
-  onCreate: (label: string, description: string) => void;
+  onCreate: (from: EntityRef, to: EntityRef, label: string, description: string) => void;
 }) {
   const project = useProject();
   const [label, setLabel] = useState('');
@@ -246,6 +314,7 @@ function NewRelationDialog({
   const existing = project.relations.filter(
     (r) => (r.from.id === from.id && r.to.id === to.id) || (r.from.id === to.id && r.to.id === from.id),
   );
+  const create = () => onCreate(from, to, label, description);
 
   return (
     <Modal
@@ -256,7 +325,7 @@ function NewRelationDialog({
           <button className="btn" onClick={onClose}>
             Cancel
           </button>
-          <button className="btn primary" onClick={() => onCreate(label, description)}>
+          <button className="btn primary" onClick={create}>
             Create relation
           </button>
         </>
@@ -272,7 +341,7 @@ function NewRelationDialog({
             placeholder="e.g. betrayed"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && onCreate(label, description)}
+            onKeyDown={(e) => e.key === 'Enter' && create()}
           />
           <strong>{entityName(project, to)}</strong>
           <button
@@ -298,6 +367,7 @@ function NewRelationDialog({
             Already related as: {existing.map((r) => `“${r.label || 'related'}”`).join(', ')}. You can add another relation anyway.
           </p>
         )}
+        <p className="muted small">Tip: for “is part of”, switch the bigger object to a Zone and drag the other one into it.</p>
       </div>
     </Modal>
   );

@@ -144,6 +144,11 @@ export function findUsages(project: Project, targetId: string): Usage[] {
   }
   for (const relation of project.relations) {
     const label = relation.label || 'related';
+    if (relation.type === 'partOf') {
+      if (relation.from.id === targetId) add(relation.to, `Part of ${entityName(project, relation.to)}`);
+      else if (relation.to.id === targetId) add(relation.from, `Contains ${entityName(project, relation.from)}`);
+      continue;
+    }
     if (relation.from.id === targetId) {
       add(relation.to, `Relation "${label}" → ${entityName(project, relation.to)}`);
     } else if (relation.to.id === targetId) {

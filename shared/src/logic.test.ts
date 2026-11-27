@@ -5,6 +5,8 @@ import {
   createDialogueLine,
   createEmptyProject,
   createLevel,
+  createMapLink,
+  createMapNode,
   createMindMap,
   createPlace,
   createRelation,
@@ -85,10 +87,10 @@ function sampleProject() {
   area.levels = [level];
   const map = createMindMap();
   map.nodes = [
-    { id: newId(), ref: { kind: 'character', id: hero.id }, text: '', x: 0, y: 0 },
-    { id: newId(), ref: { kind: 'scene', id: scene.id }, text: '', x: 0, y: 0 },
+    createMapNode('entity', { x: 0, y: 0 }, { kind: 'character', id: hero.id }),
+    createMapNode('entity', { x: 0, y: 0 }, { kind: 'scene', id: scene.id }),
   ];
-  map.links = [{ id: newId(), sourceNodeId: map.nodes[0]!.id, targetNodeId: map.nodes[1]!.id, label: '' }];
+  map.links = [createMapLink(map.nodes[0]!.id, map.nodes[1]!.id)];
   project.characters.push(hero);
   project.places.push(place);
   project.areas.push(area);

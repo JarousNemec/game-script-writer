@@ -2,7 +2,7 @@
 // server podle nich validuje každé uložení i načtení.
 import { z } from 'zod';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const ENTITY_KINDS = [
   'character',
@@ -155,29 +155,67 @@ export const ideaSchema = z.object({
   createdAt: z.string(),
 });
 
+// Tlumená paleta barev pro prvky map (ukládá se klíč, ne hex – vzhled zůstane jednotný).
+export const MAP_COLORS = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple'] as const;
+export const LINE_DIRECTIONS = ['forward', 'both', 'none'] as const;
+export const LINE_STYLES = ['straight', 'orthogonal', 'curved'] as const;
+export const RELATION_TYPES = ['normal', 'partOf'] as const;
+export const MAP_NODE_TYPES = ['entity', 'note', 'boundary'] as const;
+export const NODE_DISPLAYS = ['card', 'zone'] as const;
+
+const mapColorSchema = z.enum(MAP_COLORS).nullable();
+
+// Vzhled čáry – sdílí ho vztahy i spojnice v mapě.
+const lineLook = {
+  direction: z.enum(LINE_DIRECTIONS),
+  lineStyle: z.enum(LINE_STYLES),
+  color: mapColorSchema,
+};
+
 export const relationSchema = z.object({
   id: idSchema,
+  // partOf = "je součástí" – vzniká vložením objektu do zónové karty na mapě.
+  type: z.enum(RELATION_TYPES),
   from: entityRefSchema,
   to: entityRefSchema,
   label: z.string(),
   description: z.string(),
+  ...lineLook,
 });
 
 export const mapNodeSchema = z.object({
   id: idSchema,
-  // null = volná poznámka na plátně (text), jinak odkaz na objekt projektu.
+  // entity = karta objektu projektu (ref), note = poznámka jen v mapě, boundary = barevná oblast.
+  nodeType: z.enum(MAP_NODE_TYPES),
   ref: entityRefSchema.nullable(),
+  // Karta objektu, nebo zóna, do které jdou vkládat další objekty (= vztah partOf).
+  display: z.enum(NODE_DISPLAYS),
+  // Nadpis oblasti / poznámky.
+  title: z.string(),
+  // Tělo poznámky (markdown).
   text: z.string(),
   x: z.number(),
   y: z.number(),
+  // null = automatická velikost
+  width: z.number().positive().nullable(),
+  height: z.number().positive().nullable(),
+  color: mapColorSchema,
 });
 
-// Spojnice, která není vztahem v datech – vede z nebo do volné poznámky.
+// Spojnice, která není vztahem v datech – vede z nebo do poznámky či oblasti.
 export const mapLinkSchema = z.object({
   id: idSchema,
   sourceNodeId: idSchema,
   targetNodeId: idSchema,
   label: z.string(),
+  description: z.string(),
+  ...lineLook,
+});
+
+export const mapSettingsSchema = z.object({
+  showEdgeLabels: z.boolean(),
+  snapToGrid: z.boolean(),
+  showMinimap: z.boolean(),
 });
 
 export const mindMapSchema = z.object({
@@ -186,6 +224,7 @@ export const mindMapSchema = z.object({
   description: z.string(),
   nodes: z.array(mapNodeSchema),
   links: z.array(mapLinkSchema),
+  settings: mapSettingsSchema,
 });
 
 export const assetSchema = z.object({
@@ -253,6 +292,11 @@ export type Relation = z.infer<typeof relationSchema>;
 export type MapNode = z.infer<typeof mapNodeSchema>;
 export type MapLink = z.infer<typeof mapLinkSchema>;
 export type MindMap = z.infer<typeof mindMapSchema>;
+export type MapSettings = z.infer<typeof mapSettingsSchema>;
+export type MapColor = (typeof MAP_COLORS)[number];
+export type LineDirection = (typeof LINE_DIRECTIONS)[number];
+export type LineStyle = (typeof LINE_STYLES)[number];
+export type MapNodeType = (typeof MAP_NODE_TYPES)[number];
 export type Asset = z.infer<typeof assetSchema>;
 export type ProjectMeta = z.infer<typeof projectMetaSchema>;
 export type Project = z.infer<typeof projectSchema>;

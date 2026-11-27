@@ -5,6 +5,7 @@ import {
   createCharacter,
   createEmptyProject,
   createLevel,
+  createMapNode,
   createMindMap,
   createPlace,
   createRelation,
@@ -256,7 +257,7 @@ export function projectFromWizard(input: WizardInput, draft: WizardDraft, now = 
     map.nodes = mapRefs.map((ref, index): MapNode => {
       // Uzly do kruhu, ať se hned nepřekrývají.
       const angle = (index / mapRefs.length) * Math.PI * 2 - Math.PI / 2;
-      return { id: newId(), ref, text: '', x: Math.round(Math.cos(angle) * 220), y: Math.round(Math.sin(angle) * 160) };
+      return createMapNode('entity', { x: Math.cos(angle) * 220, y: Math.sin(angle) * 160 }, ref);
     });
     project.maps.push(map);
   }

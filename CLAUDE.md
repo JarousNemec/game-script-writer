@@ -31,7 +31,13 @@ myšlenkové mapy s popsanými vztahy a soubory (obrázky, videa).
   odkazy v `findUsages` + `cleanReferences`; při nekompatibilní změně zvýšit `SCHEMA_VERSION`
   a přidat krok do `migrate.ts`.
 - Úpravy dat jen přes `useProjectStore.getState().update(recipe, mergeKey?)` / `patchEntity`.
-- Vztahy (relations) jsou data projektu; mapa ukládá jen polohy uzlů a spojnice s volnými poznámkami.
+- Vztahy (relations) jsou data projektu; mapa ukládá uzly (karta/zóna objektu, poznámka, oblast),
+  jejich polohu, velikost a barvu a spojnice s poznámkami/oblastmi (`links`).
+- Mapy po vzoru ER diagramů: geometrie a vnoření jsou čisté funkce v `shared/src/mapLayout.ts`.
+  Oblast (boundary) je jen vizuální; vložení objektu do zónové karty = vztah `type: 'partOf'`.
+  `reconcilePartOf` spravuje jen partOf vazby k objektům zobrazeným na dané mapě jako zóna; volá se
+  po každé změně rozložení přes `editMapLayout` (MapCanvas.tsx) ve stejném kroku historie.
+- Barvy map jsou klíče palety (`MAP_COLORS`), skutečné barvy v `client/src/lib/mapColors.ts`.
 - Jen zavedené npm balíčky; po instalaci `npm audit`.
 
 ## Pasti

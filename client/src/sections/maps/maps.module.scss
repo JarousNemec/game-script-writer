@@ -28,11 +28,52 @@
   border-left: 1px solid var(--border);
 }
 
+.center {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.toolbarDivider {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+}
+
 .canvas {
   position: relative;
   flex: 1;
-  min-width: 0;
+  min-height: 0;
   background: var(--bg);
+}
+
+.toast {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  z-index: 20;
+  max-width: 80%;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: #fff;
+  background: rgb(31 35 40 / 90%);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .emptyPage {
@@ -114,6 +155,7 @@
 .entityNode {
   display: flex;
   flex-direction: column;
+  height: 100%;
   min-width: 140px;
   max-width: 200px;
   padding: 8px 12px 9px;
@@ -157,28 +199,178 @@
   text-transform: capitalize;
 }
 
+// --- poznámka ---
+
 .noteNode {
-  width: 170px;
-  padding: 6px;
-  background: #fff8d6;
-  border: 1px solid #ecdc96;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 160px;
+  height: 100%;
+  min-height: 80px;
+  border: 1px solid;
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow);
 }
 
-.noteText {
-  display: block;
-  width: 100%;
-  min-height: 70px;
-  padding: 2px;
+.noteBody {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  cursor: default;
+}
+
+.noteTitle {
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.noteEditor {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  cursor: default;
+}
+
+.noteTitleInput {
+  padding: 6px 8px;
+  font: inherit;
+  font-weight: 700;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  outline: none;
+}
+
+.noteToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--border);
+
+  button {
+    min-width: 24px;
+    height: 22px;
+    padding: 0 5px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    background: transparent;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--surface-muted);
+    }
+  }
+}
+
+.noteDone {
+  color: var(--accent) !important;
+}
+
+.noteTextarea {
+  flex: 1;
+  min-height: 90px;
+  padding: 6px 8px;
   font: inherit;
   font-size: 13px;
   color: var(--text);
   background: transparent;
   border: 0;
   outline: none;
-  resize: vertical;
+  resize: none;
+}
+
+// --- oblast a zóna ---
+
+.boundaryNode {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 1.5px solid;
+  border-radius: 12px;
+}
+
+.boundaryTitle {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   cursor: text;
+}
+
+.boundaryTitleInput {
+  position: absolute;
+  top: 5px;
+  left: 8px;
+  width: calc(100% - 16px);
+  padding: 2px 4px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  outline: none;
+}
+
+.zoneNode {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  border: 2px solid;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.zoneHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid;
+  border-radius: 6px 6px 0 0;
+}
+
+.zoneImage {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  border-radius: 4px;
+  align-self: center;
+  pointer-events: none;
+}
+
+.zoneCount {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.zoneHint {
+  margin: auto;
+  padding: 12px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.resizeHandle {
+  width: 9px !important;
+  height: 9px !important;
+  border-radius: 2px;
 }
 
 .handle {
@@ -190,7 +382,9 @@
   transition: opacity 0.12s;
 
   .entityNode:hover &,
-  .noteNode:hover & {
+  .noteNode:hover &,
+  .zoneNode:hover &,
+  .boundaryNode:hover & {
     opacity: 1;
   }
 }
@@ -299,4 +493,47 @@
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   gap: 8px;
   align-items: center;
+}
+
+.segmented {
+  display: inline-flex;
+  align-self: flex-start;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+
+  button {
+    height: 28px;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--text);
+    background: var(--surface);
+    border: 0;
+    border-right: 1px solid var(--border-strong);
+    cursor: pointer;
+
+    &:last-child {
+      border-right: 0;
+    }
+
+    &:hover {
+      background: var(--surface-muted);
+    }
+  }
+
+  .segmentActive {
+    color: #fff;
+    background: var(--accent);
+
+    &:hover {
+      background: var(--accent-hover);
+    }
+  }
+}
+
+.buttonGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
 }

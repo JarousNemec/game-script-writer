@@ -13,6 +13,8 @@ import {
   type Idea,
   type Item,
   type Level,
+  type MapLink,
+  type MapNode,
   type MindMap,
   type Place,
   type Project,
@@ -118,12 +120,59 @@ export function createCutscene(position: Cutscene['position'] = 'before'): Cutsc
   return { id: newId(), title: 'New cutscene', position, script: '', assetIds: [] };
 }
 
-export function createRelation(from: EntityRef, to: EntityRef, label = '', description = ''): Relation {
-  return { id: newId(), from, to, label, description };
+export function createRelation(
+  from: EntityRef,
+  to: EntityRef,
+  label = '',
+  description = '',
+  type: Relation['type'] = 'normal',
+): Relation {
+  return { id: newId(), type, from, to, label, description, direction: 'forward', lineStyle: 'straight', color: null };
 }
 
 export function createMindMap(name = 'New map'): MindMap {
-  return { id: newId(), name, description: '', nodes: [], links: [] };
+  return {
+    id: newId(),
+    name,
+    description: '',
+    nodes: [],
+    links: [],
+    settings: { showEdgeLabels: true, snapToGrid: false, showMinimap: false },
+  };
+}
+
+// Uzel mapy: karta objektu (ref), poznámka nebo oblast.
+export function createMapNode(
+  nodeType: MapNode['nodeType'],
+  position: { x: number; y: number },
+  ref: EntityRef | null = null,
+): MapNode {
+  return {
+    id: newId(),
+    nodeType,
+    ref: nodeType === 'entity' ? ref : null,
+    display: 'card',
+    title: nodeType === 'boundary' ? 'Area' : '',
+    text: '',
+    x: Math.round(position.x),
+    y: Math.round(position.y),
+    width: nodeType === 'boundary' ? 420 : nodeType === 'note' ? 220 : null,
+    height: nodeType === 'boundary' ? 280 : null,
+    color: nodeType === 'boundary' ? 'blue' : nodeType === 'note' ? 'yellow' : null,
+  };
+}
+
+export function createMapLink(sourceNodeId: string, targetNodeId: string): MapLink {
+  return {
+    id: newId(),
+    sourceNodeId,
+    targetNodeId,
+    label: '',
+    description: '',
+    direction: 'none',
+    lineStyle: 'straight',
+    color: null,
+  };
 }
 
 export function createCustomField(): CustomField {

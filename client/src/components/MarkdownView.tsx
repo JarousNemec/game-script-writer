@@ -9,10 +9,17 @@ const components: Components = {
   a: ({ node: _node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />,
 };
 
-export function MarkdownView({ source, emptyText = 'Nothing here yet.' }: { source: string; emptyText?: string }) {
+interface Props {
+  source: string;
+  emptyText?: string;
+  // Menší písmo a mezery – pro poznámky na plátně mapy.
+  compact?: boolean;
+}
+
+export function MarkdownView({ source, emptyText = 'Nothing here yet.', compact }: Props) {
   if (!source.trim()) return <p className="muted">{emptyText}</p>;
   return (
-    <div className={styles.markdown}>
+    <div className={`${styles.markdown} ${compact ? styles.compact : ''}`}>
       <Markdown remarkPlugins={[remarkGfm]} components={components}>
         {source}
       </Markdown>
