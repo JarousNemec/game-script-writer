@@ -1,0 +1,137 @@
+.simpleList {
+  margin: 4px 0 0;
+  padding-left: 22px;
+
+  li {
+    margin: 3px 0;
+  }
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  > :first-child {
+    flex: 1;
+  }
+}
+
+.titleInput {
+  width: 100%;
+  padding: 2px 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  outline: none;
+
+  &:hover {
+    border-bottom-color: var(--border);
+  }
+
+  &:focus {
+    border-bottom-color: var(--accent);
+  }
+}
+
+.tip {
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+  background: var(--surface-muted);
+  border-radius: var(--radius-sm);
+}
+
+// --- dialog ve stylu scénáře ---
+
+.dialogue {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.lineMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.direction {
+  font-style: italic;
+}
+
+.lineText {
+  min-height: 58px;
+}
+
+.script {
+  padding: 24px 32px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.scriptHeading {
+  margin-bottom: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.scriptAction {
+  margin-bottom: 14px;
+  white-space: pre-wrap;
+}
+
+.scriptLine {
+  margin: 0 auto 14px;
+  max-width: 420px;
+}
+
+.scriptSpeaker {
+  text-align: center;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.scriptDirection {
+  text-align: center;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.scriptText {
+  white-space: pre-wrap;
+}
