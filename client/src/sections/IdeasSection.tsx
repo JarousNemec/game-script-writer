@@ -3,12 +3,14 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { IDEA_CATEGORIES, createIdea, type Idea, type IdeaCategory } from '../../../shared/src/index.ts';
 import { DeleteEntityButton } from '../components/DeleteEntityButton.tsx';
-import { SelectField, TextArea } from '../components/Fields.tsx';
+import { SelectField } from '../components/Fields.tsx';
 import { ListDetail } from '../components/ListDetail.tsx';
+import { MarkdownView } from '../components/MarkdownView.tsx';
 import { moveItem } from '../components/SortableList.tsx';
 import { sectionPath } from '../lib/navigation.ts';
 import { patchEntity, useProject, useProjectStore } from '../store/projectStore.ts';
 import editorStyles from '../components/EntityEditor.module.scss';
+import styles from './IdeasSection.module.scss';
 
 const CATEGORY_LABELS: Record<IdeaCategory, string> = {
   idea: 'Idea',
@@ -17,6 +19,33 @@ const CATEGORY_LABELS: Record<IdeaCategory, string> = {
   research: 'Research',
   other: 'Other',
 };
+
+type BodyView = 'text' | 'markdown';
+const VIEW_STORAGE_KEY = 'gsw.notes.view';
+
+// Volba zobrazení se pamatuje v prohlížeči, ať se nemusí přepínat u každé poznámky.
+function useBodyView(): [BodyView, (view: BodyView) => void] {
+  const [view, setView] = useState<BodyView>(() =>
+    localStorage.getItem(VIEW_STORAGE_KEY) === 'markdown' ? 'markdown' : 'text',
+  );
+  const change = (next: BodyView) => {
+    localStorage.setItem(VIEW_STORAGE_KEY, next);
+    setView(next);
+  };
+  return [view, change];
+}
+
+// Náhled do seznamu bez markdownových značek (#, **, odrážky…).
+function plainPreview(body: string): string {
+  return body
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^\s{0,3}(?:#{1,6}|>|[-*+]|\d+\.)\s+/gm, '')
+    .replace(/[*_`~|]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 60);
+}
 
 export function IdeasSection() {
   const project = useProject();
@@ -38,7 +67,7 @@ export function IdeasSection() {
       items={visible.map((i) => ({
         id: i.id,
         name: `${i.pinned ? '★ ' : ''}${i.done ? '✓ ' : ''}${i.name}`,
-        subtitle: `${CATEGORY_LABELS[i.category]}${i.body ? ' · ' + i.body.slice(0, 60) : ''}`,
+        subtitle: `${CATEGORY_LABELS[i.category]}${i.body ? ' · ' + plainPreview(i.body) : ''}`,
       }))}
       selectedId={selected?.id}
       itemPath={(id) => sectionPath(project.id, 'notes', id)}
@@ -72,6 +101,7 @@ export function IdeasSection() {
 function IdeaDetail({ idea }: { idea: Idea }) {
   const project = useProject();
   const ref = { kind: 'idea' as const, id: idea.id };
+  const [view, setView] = useBodyView();
   const set = <K extends keyof Idea>(field: K, value: Idea[K], merge = false) =>
     patchEntity<Idea>(ref, { [field]: value } as Partial<Idea>, merge ? `${idea.id}.${field}` : undefined);
 
@@ -104,12 +134,32 @@ function IdeaDetail({ idea }: { idea: Idea }) {
             Done
           </label>
         </div>
-        <TextArea
-          value={idea.body}
-          rows={16}
-          placeholder="Write freely…"
-          onChange={(v) => set('body', v, true)}
-        />
+        <div className="field">
+          <div className="section-title">
+            <span className="label">Text</span>
+            <div className="row">
+              <button className={`btn small ${view === 'text' ? '' : 'ghost'}`} onClick={() => setView('text')}>
+                Plain text
+              </button>
+              <button className={`btn small ${view === 'markdown' ? '' : 'ghost'}`} onClick={() => setView('markdown')}>
+                Markdown
+              </button>
+            </div>
+          </div>
+          {view === 'text' ? (
+            <textarea
+              className="textarea"
+              value={idea.body}
+              rows={22}
+              placeholder="Write freely… Markdown works too: # heading, **bold**, - list, | tables |"
+              onChange={(e) => set('body', e.target.value, true)}
+            />
+          ) : (
+            <div className={styles.rendered} onDoubleClick={() => setView('text')} title="Double-click to edit">
+              <MarkdownView source={idea.body} emptyText="Empty note – switch to Plain text to write." />
+            </div>
+          )}
+        </div>
         <p className="muted small">Created {new Date(idea.createdAt).toLocaleString()}</p>
         <div>
           <DeleteEntityButton entityRef={ref} name={idea.name} afterDeletePath={sectionPath(project.id, 'notes')} />

@@ -1,0 +1,134 @@
+// Typografie pro vykreslený markdown. Prvky vznikají z knihovny, proto :global.
+.markdown {
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  :global {
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      margin: 1.4em 0 0.5em;
+      line-height: 1.3;
+    }
+
+    h1 {
+      padding-bottom: 0.25em;
+      font-size: 1.7em;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h2 {
+      padding-bottom: 0.2em;
+      font-size: 1.35em;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 {
+      font-size: 1.15em;
+    }
+
+    h4,
+    h5,
+    h6 {
+      font-size: 1em;
+    }
+
+    p,
+    ul,
+    ol,
+    blockquote,
+    pre,
+    table {
+      margin: 0 0 0.9em;
+    }
+
+    ul,
+    ol {
+      padding-left: 1.6em;
+    }
+
+    li + li {
+      margin-top: 0.2em;
+    }
+
+    // Zaškrtávací seznam (- [ ] / - [x])
+    li:has(> input[type='checkbox']) {
+      list-style: none;
+      margin-left: -1.3em;
+    }
+
+    input[type='checkbox'] {
+      margin: 0 0.45em 0 0;
+      accent-color: var(--accent);
+      vertical-align: middle;
+    }
+
+    blockquote {
+      padding: 0.2em 1em;
+      color: var(--text-muted);
+      border-left: 3px solid var(--border-strong);
+    }
+
+    code {
+      padding: 0.1em 0.35em;
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--surface-muted);
+      border-radius: 4px;
+    }
+
+    pre {
+      padding: 12px 14px;
+      overflow-x: auto;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+
+      code {
+        padding: 0;
+        background: none;
+      }
+    }
+
+    table {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 6px 12px;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+
+    th {
+      font-weight: 600;
+      background: var(--surface-muted);
+    }
+
+    hr {
+      margin: 1.5em 0;
+      border: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    img {
+      max-width: 100%;
+    }
+  }
+}
