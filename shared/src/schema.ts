@@ -203,7 +203,8 @@ export const projectMetaSchema = z.object({
   logline: z.string(),
   tone: z.string(),
   synopsis: z.string(),
-  targetLevelCount: z.number().int().min(0),
+  // Plánovaný počet levelů; null = nekonečno (procedurálně generované levely).
+  targetLevelCount: z.number().int().min(0).nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -265,5 +266,7 @@ export interface ProjectSummary {
   title: string;
   genre: string;
   logline: string;
+  // Nekonečná hra s procedurálně generovanými levely.
+  endless: boolean;
   updatedAt: string;
 }

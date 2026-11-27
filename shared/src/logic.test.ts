@@ -101,6 +101,17 @@ function sampleProject() {
   return { project, hero, place, scene, level, area };
 }
 
+describe('endless game', () => {
+  it('stores null as planned levels and creates one generated level', () => {
+    const input = { ...emptyWizardInput(), title: 'Rogue', endless: true, levelCount: 7 };
+    const project = projectFromWizard(input, draftFromInput(input));
+    expect(project.meta.targetLevelCount).toBeNull();
+    expect(project.areas[0]?.levels.map((l) => l.name)).toEqual(['Generated level']);
+    expect(project.areas[0]?.levels[0]?.gameplayNotes).toContain('generated');
+    expect(() => migrateProject(project)).not.toThrow();
+  });
+});
+
 describe('references', () => {
   it('finds all usages of a character', () => {
     const { project, hero } = sampleProject();

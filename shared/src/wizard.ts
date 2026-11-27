@@ -31,6 +31,8 @@ export interface WizardInput {
   logline: string;
   tone: string;
   levelCount: number;
+  // Nekonečná hra s procedurálně generovanými levely (levelCount se pak nepoužije).
+  endless: boolean;
   heroName: string;
   heroDescription: string;
   heroGoal: string;
@@ -50,6 +52,7 @@ export function emptyWizardInput(): WizardInput {
     logline: '',
     tone: '',
     levelCount: 5,
+    endless: false,
     heroName: '',
     heroDescription: '',
     heroGoal: '',
@@ -84,6 +87,7 @@ export interface WizardDraft {
   characters: DraftCharacter[];
   places: DraftPlace[];
   levelCount: number;
+  endless: boolean;
 }
 
 export interface ParsedLine {
@@ -161,8 +165,17 @@ export function draftFromInput(input: WizardInput): WizardDraft {
     places.push({ key: newId(), include: true, name: line.name, description: line.description, isMain: false });
   }
 
-  return { characters, places, levelCount: clampLevelCount(input.levelCount) };
+  return { characters, places, levelCount: clampLevelCount(input.levelCount), endless: input.endless };
 }
+
+export const GENERATED_LEVEL_NOTES = [
+  'How is the level generated?',
+  '- Building blocks (rooms, chunks, set pieces):',
+  '- What changes on every run:',
+  '- What always stays the same:',
+  '- How the difficulty grows:',
+  '- Where story moments, bosses or rewards appear:',
+].join('\n');
 
 export function clampLevelCount(count: number): number {
   if (!Number.isFinite(count)) return 0;
@@ -174,7 +187,7 @@ export function projectFromWizard(input: WizardInput, draft: WizardDraft, now = 
   project.meta.genre = input.genre.trim();
   project.meta.logline = input.logline.trim();
   project.meta.tone = input.tone.trim();
-  project.meta.targetLevelCount = clampLevelCount(draft.levelCount);
+  project.meta.targetLevelCount = draft.endless ? null : clampLevelCount(draft.levelCount);
 
   const mapRefs: EntityRef[] = [];
   let heroId: string | null = null;
@@ -204,12 +217,20 @@ export function projectFromWizard(input: WizardInput, draft: WizardDraft, now = 
     }
   }
 
-  const levelCount = clampLevelCount(draft.levelCount);
+  const levelCount = draft.endless ? 1 : clampLevelCount(draft.levelCount);
   if (levelCount > 0) {
     const mainPlace = project.places.find((p) => p.id === mainPlaceId);
     const area = createArea(mainPlace ? mainPlace.name : 'Area 1');
     area.placeId = mainPlaceId;
-    for (let i = 1; i <= levelCount; i++) area.levels.push(createLevel(`Level ${i}`));
+    if (draft.endless) {
+      // Jeden "šablonový" level, ve kterém se popíší pravidla generování.
+      const level = createLevel('Generated level');
+      level.description = 'The procedurally generated level the player plays again and again.';
+      level.gameplayNotes = GENERATED_LEVEL_NOTES;
+      area.levels.push(level);
+    } else {
+      for (let i = 1; i <= levelCount; i++) area.levels.push(createLevel(`Level ${i}`));
+    }
     project.areas.push(area);
   }
 

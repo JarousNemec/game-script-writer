@@ -82,6 +82,7 @@ export async function listProjects(): Promise<ProjectSummary[]> {
         title: project.meta.title,
         genre: project.meta.genre,
         logline: project.meta.logline,
+        endless: project.meta.targetLevelCount === null,
         updatedAt: project.meta.updatedAt,
       });
     } catch (error) {

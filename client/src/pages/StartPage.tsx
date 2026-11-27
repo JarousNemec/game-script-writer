@@ -50,7 +50,16 @@ export function StartPage() {
           {projects.map((p) => (
             <Link key={p.id} to={sectionPath(p.id, 'overview')} className={`card ${styles.project}`}>
               <h2>{p.title || '(untitled)'}</h2>
-              {p.genre && <span className="badge">{p.genre}</span>}
+              {(p.genre || p.endless) && (
+                <div className="row">
+                  {p.genre && <span className="badge">{p.genre}</span>}
+                  {p.endless && (
+                    <span className="badge" style={{ color: 'var(--accent)', background: 'var(--accent-soft)' }}>
+                      ∞ Endless
+                    </span>
+                  )}
+                </div>
+              )}
               {p.logline && <p className={styles.logline}>{p.logline}</p>}
               <span className="muted small">Edited {new Date(p.updatedAt).toLocaleString()}</span>
             </Link>

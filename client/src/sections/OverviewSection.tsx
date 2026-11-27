@@ -1,7 +1,8 @@
 // Přehled projektu: základní údaje o hře, počty objektů a nenápadné tipy, co doplnit dál.
 import { Link } from 'react-router';
 import { GENRES, TONES, allLevels, allScenes, type Project, type ProjectMeta } from '../../../shared/src/index.ts';
-import { Field, NumberField, TextArea } from '../components/Fields.tsx';
+import { Field, TextArea } from '../components/Fields.tsx';
+import { PlannedLevelsField } from '../components/PlannedLevelsField.tsx';
 import { sectionPath, type SectionId } from '../lib/navigation.ts';
 import { useProject, useProjectStore } from '../store/projectStore.ts';
 import styles from './OverviewSection.module.scss';
@@ -75,13 +76,14 @@ export function OverviewSection() {
           <Field label="Tone">
             <input className="input" list="tone-options" value={meta.tone} onChange={(e) => setMeta('tone', e.target.value)} />
           </Field>
-          <NumberField
-            label="Planned levels"
+          <PlannedLevelsField
             value={meta.targetLevelCount}
-            min={0}
-            max={200}
-            hint={`${levels.length} written so far`}
-            onChange={(v) => setMeta('targetLevelCount', Math.max(0, Math.round(v)))}
+            hint={
+              meta.targetLevelCount === null
+                ? 'Generated levels – describe the rules in Gameplay notes.'
+                : `${levels.length} written so far`
+            }
+            onChange={(v) => setMeta('targetLevelCount', v)}
           />
         </div>
         <datalist id="genre-options">

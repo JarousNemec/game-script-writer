@@ -14,7 +14,8 @@ import {
   type WizardInput,
 } from '../../../shared/src/index.ts';
 import { api } from '../api.ts';
-import { Field, NumberField, TextArea, TextField } from '../components/Fields.tsx';
+import { Field, TextArea, TextField } from '../components/Fields.tsx';
+import { PlannedLevelsField } from '../components/PlannedLevelsField.tsx';
 import { sectionPath } from '../lib/navigation.ts';
 import styles from './WizardPage.module.scss';
 
@@ -94,13 +95,12 @@ export function WizardPage() {
               <Field label="Tone">
                 <input className="input" list="wizard-tones" value={input.tone} onChange={(e) => set('tone', e.target.value)} />
               </Field>
-              <NumberField
+              <PlannedLevelsField
                 label="How many levels?"
-                hint="Rough guess, 0–30"
-                value={input.levelCount}
-                min={0}
+                hint={input.endless ? 'Levels will be generated procedurally.' : 'Rough guess, 0–30'}
+                value={input.endless ? null : input.levelCount}
                 max={30}
-                onChange={(v) => set('levelCount', v)}
+                onChange={(v) => setInput((i) => (v === null ? { ...i, endless: true } : { ...i, endless: false, levelCount: v }))}
               />
             </div>
             <datalist id="wizard-genres">
@@ -251,21 +251,19 @@ function Preview({ input, draft, onChange }: { input: WizardInput; draft: Wizard
 
       <div>
         <h3 className={styles.previewTitle}>Story structure</h3>
-        <div className="row">
-          <span>Levels:</span>
-          <input
-            className="input"
-            type="number"
-            min={0}
+        <div className="row" style={{ alignItems: 'flex-end' }}>
+          <PlannedLevelsField
+            label="Levels"
+            value={draft.endless ? null : draft.levelCount}
             max={30}
-            style={{ width: 90 }}
-            value={draft.levelCount}
-            onChange={(e) => onChange({ ...draft, levelCount: Number(e.target.value) })}
+            onChange={(v) => onChange(v === null ? { ...draft, endless: true } : { ...draft, endless: false, levelCount: v })}
           />
-          <span className="muted small">
-            {draft.levelCount > 0
-              ? `One area “${mainPlace?.name || 'Area 1'}” with ${draft.levelCount} empty levels.`
-              : 'No levels yet.'}
+          <span className="muted small" style={{ paddingBottom: 8 }}>
+            {draft.endless
+              ? `Endless game: one area “${mainPlace?.name || 'Area 1'}” with a “Generated level” and an outline for its generation rules.`
+              : draft.levelCount > 0
+                ? `One area “${mainPlace?.name || 'Area 1'}” with ${draft.levelCount} empty levels.`
+                : 'No levels yet.'}
           </span>
         </div>
       </div>

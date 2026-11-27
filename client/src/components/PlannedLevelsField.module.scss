@@ -1,0 +1,28 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.number {
+  width: 80px;
+}
+
+.infinity {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 34px;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+.toggle {
+  font-size: 13px;
+  white-space: nowrap;
+}
