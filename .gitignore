@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+.idea/workspace.xml
+# lokální testovací projekty, pokud někdo nastaví GSW_PROJECTS_DIR do repa
+projects/
