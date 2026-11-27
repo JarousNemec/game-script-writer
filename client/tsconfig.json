@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "jsx": "react-jsx",
+    "noUncheckedSideEffectImports": true
+  },
+  "include": ["src", "vite.config.ts", "../shared/src"],
+  "exclude": ["../shared/src/**/*.test.ts"]
+}
